@@ -14,14 +14,14 @@ const RANKS = {
 // Dados Rashguard
 const rashData = {
   adulto: {
-    img: 'https://imgur.com/whsA9sn.png',
+    img: '/uniformes/rashguard-adulto.png',
     badge: 'Competição Adulto',
     title: 'Rashguard Ranked Pro',
     spec1: 'Assimétrico',
     spec2: 'IBJJF Legal'
   },
   kids: {
-    img: 'https://imgur.com/kVrQcYA.png',
+    img: '/uniformes/rashguard-kids.png',
     badge: 'Competição Kids',
     title: 'Rashguard Young',
     spec1: 'Design Adaptado',
@@ -249,66 +249,7 @@ export default function UniformesPage() {
           </div>
         </section>
 
-        {/* Kimono Section */}
-        <section id="kimono" className="py-20 md:py-32 bg-[#0a0a0a] border-t border-white/5 scroll-mt-20">
-          <div className="px-6 mx-auto max-w-7xl">
-            <div className="flex flex-col gap-12 items-center lg:flex-row lg:gap-24">
-              {/* Placeholder Image */}
-              <div className="relative w-full lg:w-1/2">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-[#111] aspect-[4/5] flex flex-col items-center justify-center p-8 text-center">
-                  <div className="flex justify-center items-center mb-6 w-24 h-24 rounded-full border-2 border-dashed bg-white/5 border-white/20">
-                    <Shirt size={40} className="text-zinc-600" />
-                  </div>
-                  <h3 className="mb-2 text-2xl font-bold text-white">Kimono USGO</h3>
-                  <p className="mb-4 text-sm text-zinc-500">Em desenvolvimento</p>
-                  <span className="inline-flex gap-2 items-center px-4 py-2 text-xs font-bold tracking-wider text-red-500 uppercase rounded-full border bg-red-600/10 border-red-600/30">
-                    <span className="flex relative w-2 h-2">
-                      <span className="inline-flex absolute w-full h-full bg-red-500 rounded-full opacity-75 animate-ping"></span>
-                      <span className="inline-flex relative w-2 h-2 bg-red-500 rounded-full"></span>
-                    </span>
-                    Em Breve
-                  </span>
-                </div>
-              </div>
 
-              {/* Content */}
-              <div className="space-y-8 w-full lg:w-1/2">
-                <div>
-                  <div className="inline-flex items-center gap-3 text-red-500 font-bold tracking-[0.2em] uppercase text-xs mb-4">
-                    <span className="w-8 h-[1px] bg-red-600"></span>
-                    Gi Oficial
-                  </div>
-                  <h2 className="mb-4 text-4xl font-bold tracking-tight text-white md:text-5xl">Kimono USGO</h2>
-                  <p className="text-lg leading-relaxed text-gray-400">
-                    O kimono oficial da USGO está em desenvolvimento. Em breve você terá acesso às especificações técnicas.
-                  </p>
-                </div>
-
-                {/* Color Preview */}
-                <div className="bg-[rgba(18,18,18,0.7)] backdrop-blur-xl border border-white/[0.08] rounded-2xl p-6">
-                  <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.25em] mb-4 flex items-center gap-3">
-                    <Palette className="w-4 h-4" />
-                    Cores Previstas
-                  </h3>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="p-4 text-center bg-white rounded-xl">
-                      <div className="mx-auto mb-2 w-8 h-8 bg-white rounded-full border border-zinc-300"></div>
-                      <span className="text-[10px] font-bold text-zinc-800 uppercase">Branco</span>
-                    </div>
-                    <div className="p-4 bg-[#005CB9] rounded-xl text-center">
-                      <div className="w-8 h-8 rounded-full bg-[#005CB9] border border-blue-400 mx-auto mb-2"></div>
-                      <span className="text-[10px] font-bold text-white uppercase">Azul</span>
-                    </div>
-                    <div className="p-4 bg-[#151515] rounded-xl border border-zinc-700 text-center">
-                      <div className="w-8 h-8 rounded-full bg-[#151515] border border-zinc-600 mx-auto mb-2"></div>
-                      <span className="text-[10px] font-bold text-white uppercase">Preto</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Casual Section */}
         <section id="casual" className="py-20 md:py-32 bg-[#050505] border-t border-white/5 scroll-mt-20">
@@ -318,10 +259,10 @@ export default function UniformesPage() {
               <div className="w-full lg:w-1/2">
                 <div 
                   className="overflow-hidden relative rounded-3xl border shadow-2xl border-white/10 cursor-zoom-in group"
-                  onClick={() => setLightboxSrc('https://i.imgur.com/6m4w1bY.jpeg')}
+                  onClick={() => setLightboxSrc('/uniformes/casual.jpeg')}
                 >
                   <img 
-                    src="https://i.imgur.com/6m4w1bY.jpeg" 
+                    src="/uniformes/casual.jpeg" 
                     alt="Camiseta Casual USGO"
                     className="object-cover w-full transition-transform duration-500 group-hover:scale-105"
                     draggable="false"
@@ -374,10 +315,10 @@ export default function UniformesPage() {
               <div className="w-full lg:w-1/2">
                 <div 
                   className="overflow-hidden relative rounded-3xl border shadow-2xl border-white/10 cursor-zoom-in group"
-                  onClick={() => setLightboxSrc('https://i.imgur.com/w98rIak.jpeg')}
+                  onClick={() => setLightboxSrc('/uniformes/tecnico.jpeg')}
                 >
                   <img 
-                    src="https://i.imgur.com/w98rIak.jpeg" 
+                    src="/uniformes/tecnico.jpeg" 
                     alt="Uniforme Técnico USGO"
                     className="object-cover w-full transition-transform duration-500 group-hover:scale-105"
                     draggable="false"

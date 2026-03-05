@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, ChevronDown, ChevronUp, MapPin, Phone, Mail, Instagram, ArrowRight, Search, Shield, Target, Globe, Navigation, ArrowUp, Send, CheckCircle, User, MessageSquare, MessageCircle, ChevronLeft, ChevronRight, Shirt } from 'lucide-react';
+import { Menu, X, ChevronDown, MapPin, Phone, Instagram, ArrowRight, Search, Shield, Target, Globe, Navigation, ArrowUp, Shirt } from 'lucide-react';
 import Header from './components/Header';
 
 // ===== CUSTOM HOOKS =====
@@ -139,216 +139,13 @@ function FaqItem({ question, answer, isOpen, onToggle }) {
   );
 }
 
-// Componente de formulário de contato
-function ContactForm({ onClose }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-    
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  const validateForm = () => {
-    const newErrors = {};
-    
-    if (!formData.name.trim()) {
-      newErrors.name = 'Nome é obrigatório';
-    }
-    
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email é obrigatório';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Email inválido';
-    }
-    
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Telefone é obrigatório';
-    }
-    
-    if (!formData.message.trim()) {
-      newErrors.message = 'Mensagem é obrigatória';
-    }
-    
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!validateForm()) return;
-    
-    setIsSubmitting(true);
-    
-    // Simular envio (substituir por integração real)
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    setIsSubmitting(false);
-    setIsSuccess(true);
-    
-    // Fechar após 2 segundos
-    setTimeout(() => {
-      onClose();
-    }, 2000);
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  if (isSuccess) {
-    return (
-      <div className="contact-modal-overlay" onClick={onClose}>
-        <div className="p-8 text-center contact-modal" onClick={e => e.stopPropagation()}>
-          <div className="flex justify-center items-center mx-auto mb-6 w-20 h-20 bg-green-600 rounded-full">
-            <CheckCircle size={48} className="text-white" />
-          </div>
-          <h3 className="mb-2 text-2xl font-black text-white uppercase">Mensagem Enviada!</h3>
-          <p className="text-zinc-400">Entraremos em contato em breve.</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="contact-modal-overlay" onClick={onClose}>
-      <div className="contact-modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="contact-title">
-        <div className="flex justify-between items-center p-6 border-b border-zinc-800">
-          <h2 id="contact-title" className="text-xl font-black text-white uppercase">Fale Conosco</h2>
-          <button 
-            onClick={onClose} 
-            className="flex justify-center items-center w-10 h-10 transition-colors text-zinc-400 hover:text-white hover:bg-zinc-800"
-            aria-label="Fechar formulário"
-          >
-            <X size={24} />
-          </button>
-        </div>
-        
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label htmlFor="name" className="form-label">Nome</label>
-            <div className="relative">
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className={`form-input ${errors.name ? 'error' : ''}`}
-                placeholder="Seu nome completo"
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? 'name-error' : undefined}
-              />
-              <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
-            </div>
-            {errors.name && <p id="name-error" className="form-error">{errors.name}</p>}
-          </div>
-          
-          <div>
-            <label htmlFor="email" className="form-label">Email</label>
-            <div className="relative">
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className={`form-input ${errors.email ? 'error' : ''}`}
-                placeholder="seu@email.com"
-                aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? 'email-error' : undefined}
-              />
-              <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
-            </div>
-            {errors.email && <p id="email-error" className="form-error">{errors.email}</p>}
-          </div>
-          
-          <div>
-            <label htmlFor="phone" className="form-label">Telefone</label>
-            <div className="relative">
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className={`form-input ${errors.phone ? 'error' : ''}`}
-                placeholder="(00) 00000-0000"
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? 'phone-error' : undefined}
-              />
-              <Phone size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
-            </div>
-            {errors.phone && <p id="phone-error" className="form-error">{errors.phone}</p>}
-          </div>
-          
-          <div>
-            <label htmlFor="message" className="form-label">Mensagem</label>
-            <div className="relative">
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows={4}
-                className={`form-input resize-none ${errors.message ? 'error' : ''}`}
-                placeholder="Como podemos ajudar?"
-                aria-invalid={!!errors.message}
-                aria-describedby={errors.message ? 'message-error' : undefined}
-              />
-              <MessageSquare size={18} className="absolute top-4 left-4 text-zinc-500" />
-            </div>
-            {errors.message && <p id="message-error" className="form-error">{errors.message}</p>}
-          </div>
-          
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex gap-2 justify-center items-center py-4 w-full font-bold tracking-wider text-white uppercase bg-red-600 transition-colors hover:bg-red-700 disabled:bg-red-800 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? (
-              <>
-                <div className="w-5 h-5 rounded-full border-2 animate-spin border-white/30 border-t-white"></div>
-                Enviando...
-              </>
-            ) : (
-              <>
-                <Send size={18} />
-                Enviar Mensagem
-              </>
-            )}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
-}
 
 export default function App() {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
-  const [showContactForm, setShowContactForm] = useState(false);
+
   
   // IMAGENS DA PASTA PUBLIC
   const images = {
@@ -357,33 +154,10 @@ export default function App() {
     legacyCard: "/arthur-card.webp"
   };
 
-  // Dados das Unidades com coordenadas
+  // Dados das Unidades — MVP: Uberlândia
   const unitsData = [
-    // GOIÁS
-    { id: 1, name: "USGO Itumbiara - Centro", city: "Itumbiara", state: "GO", address: "Centro, Itumbiara - GO", phone: "(64) 99999-9999", mapQuery: "USGO Jiu Jitsu Itumbiara Centro GO", featured: true, lat: -18.4097, lng: -49.2181 },
-    { id: 2, name: "USGO Itumbiara - N.S. Saúde", city: "Itumbiara", state: "GO", address: "Bairro Nossa Senhora da Saúde, Itumbiara - GO", phone: "(64) 99999-9999", mapQuery: "Nossa Senhora da Saude Itumbiara GO", featured: false, lat: -18.4150, lng: -49.2100 },
-    { id: 3, name: "USGO Itumbiara - Paranaíba", city: "Itumbiara", state: "GO", address: "Bairro Paranaíba, Itumbiara - GO", phone: "(64) 99999-9999", mapQuery: "Bairro Paranaiba Itumbiara GO", featured: false, lat: -18.4050, lng: -49.2250 },
-    { id: 4, name: "USGO Itumbiara", city: "Itumbiara", state: "GO", address: "Itumbiara - GO", phone: "(64) 99999-9999", mapQuery: "Itumbiara Goias", featured: false, lat: -18.4097, lng: -49.2181 },
-    { id: 5, name: "USGO Aparecida - Pq. Rio das Pedras", city: "Aparecida de Goiânia", state: "GO", address: "Pq. Rio das Pedras, Aparecida de Goiânia - GO", phone: "(62) 99999-9999", mapQuery: "Parque Rio das Pedras Aparecida de Goiania GO", featured: false, lat: -16.8200, lng: -49.2450 },
-    { id: 6, name: "USGO Aparecida - Construindo Campeões", city: "Aparecida de Goiânia", state: "GO", address: "Proj. Construindo Campeões, Aparecida de Goiânia - GO", phone: "(62) 99999-9999", mapQuery: "Aparecida de Goiania GO", featured: false, lat: -16.8230, lng: -49.2430 },
-    { id: 7, name: "USGO Aparecida - Pq. Vera Cruz", city: "Aparecida de Goiânia", state: "GO", address: "Pq. Vera Cruz, Aparecida de Goiânia - GO", phone: "(62) 99999-9999", mapQuery: "Parque Vera Cruz Aparecida de Goiania GO", featured: false, lat: -16.8250, lng: -49.2480 },
-    { id: 8, name: "USGO Bom Jesus", city: "Bom Jesus", state: "GO", address: "Bom Jesus - GO", phone: "(64) 99999-9999", mapQuery: "Bom Jesus Goias", featured: false, lat: -18.2167, lng: -49.7392 },
-    { id: 9, name: "USGO Buriti Alegre", city: "Buriti Alegre", state: "GO", address: "Buriti Alegre - GO", phone: "(64) 99999-9999", mapQuery: "Buriti Alegre Goias", featured: false, lat: -18.1386, lng: -49.0403 },
-    { id: 10, name: "USGO Caldas Novas - Serrinha", city: "Caldas Novas", state: "GO", address: "St. Serrinha, Caldas Novas - GO", phone: "(64) 99999-9999", mapQuery: "Setor Serrinha Caldas Novas GO", featured: false, lat: -17.7417, lng: -48.6253 },
-    { id: 11, name: "USGO Caldas Novas - Nova Canaã", city: "Caldas Novas", state: "GO", address: "Res. Nova Canaã, Caldas Novas - GO", phone: "(64) 99999-9999", mapQuery: "Residencial Nova Canaa Caldas Novas GO", featured: false, lat: -17.7450, lng: -48.6280 },
-    { id: 12, name: "USGO Caldas Novas - Jd. Tangará", city: "Caldas Novas", state: "GO", address: "Jd. Tangará, Caldas Novas - GO", phone: "(64) 99999-9999", mapQuery: "Jardim Tangara Caldas Novas GO", featured: false, lat: -17.7480, lng: -48.6220 },
-    { id: 13, name: "USGO Joviânia", city: "Joviânia", state: "GO", address: "Joviânia - GO", phone: "(64) 99999-9999", mapQuery: "Joviania Goias", featured: false, lat: -17.8031, lng: -49.6117 },
-    { id: 14, name: "USGO Morrinhos", city: "Morrinhos", state: "GO", address: "Morrinhos - GO", phone: "(64) 99999-9999", mapQuery: "Morrinhos Goias", featured: false, lat: -17.7319, lng: -49.1014 },
-    { id: 15, name: "USGO Morrinhos - Assoc. IBI", city: "Morrinhos", state: "GO", address: "Associação Cultural e Educativa IBI, Morrinhos - GO", phone: "(64) 99999-9999", mapQuery: "Morrinhos Goias", featured: false, lat: -17.7350, lng: -49.0980 },
-    { id: 16, name: "USGO Quirinópolis", city: "Quirinópolis", state: "GO", address: "Quirinópolis - GO", phone: "(64) 99999-9999", mapQuery: "Quirinopolis Goias", featured: false, lat: -18.4483, lng: -50.4514 },
-    { id: 17, name: "USGO Rio Quente", city: "Rio Quente", state: "GO", address: "Rio Quente - GO", phone: "(64) 99999-9999", mapQuery: "Rio Quente Goias", featured: false, lat: -17.7756, lng: -48.7664 },
-    { id: 18, name: "USGO Vianópolis", city: "Vianópolis", state: "GO", address: "Vianópolis - GO", phone: "(62) 99999-9999", mapQuery: "Vianopolis Goias", featured: false, lat: -16.7414, lng: -48.5164 },
-    // MINAS GERAIS
-    { id: 19, name: "USGO Uberlândia - Segismundo Pereira", city: "Uberlândia", state: "MG", address: "Bairro Segismundo Pereira, Uberlândia - MG", phone: "(34) 99999-9999", mapQuery: "Segismundo Pereira Uberlandia MG", featured: false, lat: -18.9186, lng: -48.2772 },
-    { id: 20, name: "USGO Uberlândia - Marta Helena", city: "Uberlândia", state: "MG", address: "Bairro Marta Helena, Uberlândia - MG", phone: "(34) 99999-9999", mapQuery: "Marta Helena Uberlandia MG", featured: false, lat: -18.8850, lng: -48.2650 },
-    // MATO GROSSO DO SUL
-    { id: 21, name: "USGO Batayporã", city: "Batayporã", state: "MS", address: "Batayporã - MS", phone: "(67) 99999-9999", mapQuery: "Bataypora Mato Grosso do Sul", featured: false, lat: -22.2947, lng: -53.2697 },
-    { id: 22, name: "USGO Nova Andradina", city: "Nova Andradina", state: "MS", address: "Nova Andradina - MS", phone: "(67) 99999-9999", mapQuery: "Nova Andradina Mato Grosso do Sul", featured: false, lat: -22.2353, lng: -53.3436 },
+    { id: 1, name: "Academia USGO Jiu-Jitsu Uberlândia", city: "Uberlândia", state: "MG", address: "Av. Dr. Misael Rodrigues de Castro, 2865 - Santa Mônica, Uberlândia - MG, 38408-184", phone: "(34) 99186-1253", mapQuery: "Academia USGO Jiu-Jitsu Uberlândia", featured: true, lat: -18.9299917, lng: -48.2259204 },
+    { id: 2, name: "Eliezer Fight Team", city: "Uberlândia", state: "MG", address: "Av. Dr. Rofles Cecílio - Marta Helena, Uberlândia - MG, 38402-037", phone: "(34) 999183-8775", mapQuery: "Eliezer Fight Team Uberlândia", featured: false, lat: -18.8790348, lng: -48.2704181 },
   ];
 
   const [selectedUnit, setSelectedUnit] = useState(unitsData[0]);
@@ -492,9 +266,9 @@ export default function App() {
 
   const galleryImages = [
     { src: "/MG_4312.webp", alt: "Competição", className: "col-span-2 row-span-2" },
-    { src: "kids.jpeg", alt: "Kids", className: "col-span-1 row-span-1" },
-    { src: "dojo.jpeg", alt: "Dojo", className: "col-span-1 row-span-2" },
-    { src: "MG_4085.webp", alt: "Detalhe", className: "col-span-1 row-span-1" },
+    { src: "/kids.jpeg", alt: "Kids", className: "col-span-1 row-span-1" },
+    { src: "/dojo.jpeg", alt: "Dojo", className: "col-span-1 row-span-2" },
+    { src: "/MG_4085.webp", alt: "Detalhe", className: "col-span-1 row-span-1" },
   ];
 
   // Debounce search term for better performance
@@ -521,13 +295,8 @@ export default function App() {
         />
       )}
 
-      {/* Contact Form Modal */}
-      {showContactForm && (
-        <ContactForm onClose={() => setShowContactForm(false)} />
-      )}
       {/* Unified Header Component */}
       <Header 
-        onContactClick={() => setShowContactForm(true)}
         scrollToSection={scrollToSection}
         showBackToTop={showBackToTop}
         onScrollToTop={scrollToTop}
@@ -657,12 +426,12 @@ export default function App() {
       </section>
 
       {/* Uniformes CTA Section */}
-      <section className="relative py-20 bg-zinc-900 overflow-hidden">
+      <section className="overflow-hidden relative py-20 bg-zinc-900">
         {/* Background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-red-900/20 via-transparent to-zinc-950"></div>
+        <div className="absolute inset-0 bg-gradient-to-br via-transparent from-red-900/20 to-zinc-950"></div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-red-600/10 via-transparent to-transparent"></div>
         
-        <div className="container px-6 mx-auto relative z-10">
+        <div className="container relative z-10 px-6 mx-auto">
           <div className="grid gap-12 items-center lg:grid-cols-2">
             {/* Text Content */}
             <AnimatedSection className="text-center lg:text-left" animation="animate-fade-in-up">
@@ -674,8 +443,8 @@ export default function App() {
                 Padrão de<br/>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-700">Excelência</span>
               </h2>
-              <p className="mb-8 text-lg text-zinc-400 max-w-xl lg:max-w-none">
-                Conheça o manual completo de uniformização da USGO. Rashguard Ranked, Kimono Oficial, Camisetas Casuais e muito mais.
+              <p className="mb-8 max-w-xl text-lg text-zinc-400 lg:max-w-none">
+                Conheça o manual completo de uniformização da USGO. Rashguard Ranked, Camisetas Casuais, Linha Técnica e muito mais.
               </p>
               <Link 
                 to="/uniformes" 
@@ -691,45 +460,39 @@ export default function App() {
             <AnimatedSection className="relative" animation="animate-slide-in-right">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-4">
-                  <div className="relative overflow-hidden rounded-lg aspect-square bg-zinc-800 group">
+                  <div className="overflow-hidden relative rounded-lg aspect-square bg-zinc-800 group">
                     <img 
-                      src="https://imgur.com/whsA9sn.png" 
+                      src="/uniformes/rashguard-adulto.png" 
                       alt="Rashguard USGO" 
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-4">
-                      <span className="text-xs font-bold text-white uppercase tracking-wider">Rashguard</span>
+                    <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
+                      <span className="text-xs font-bold tracking-wider text-white uppercase">Rashguard</span>
                     </div>
                   </div>
                   <div className="relative overflow-hidden rounded-lg aspect-[4/3] bg-zinc-800 group">
                     <img 
-                      src="https://i.imgur.com/6m4w1bY.jpeg" 
+                      src="/uniformes/casual.jpeg" 
                       alt="Camiseta Casual USGO" 
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-4">
-                      <span className="text-xs font-bold text-white uppercase tracking-wider">Casual</span>
+                    <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
+                      <span className="text-xs font-bold tracking-wider text-white uppercase">Casual</span>
                     </div>
                   </div>
                 </div>
-                <div className="space-y-4 pt-8">
+                <div className="pt-8 space-y-4">
                   <div className="relative overflow-hidden rounded-lg aspect-[4/3] bg-zinc-800 group">
                     <img 
-                      src="https://i.imgur.com/w98rIak.jpeg" 
+                      src="/uniformes/tecnico.jpeg" 
                       alt="Uniforme Técnico USGO" 
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-4">
-                      <span className="text-xs font-bold text-white uppercase tracking-wider">Técnico</span>
+                    <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
+                      <span className="text-xs font-bold tracking-wider text-white uppercase">Técnico</span>
                     </div>
                   </div>
-                  <div className="relative overflow-hidden rounded-lg aspect-square bg-zinc-800 group flex items-center justify-center border-2 border-dashed border-zinc-700 hover:border-red-600 transition-colors">
-                    <div className="text-center p-4">
-                      <Shirt size={32} className="mx-auto mb-2 text-zinc-600" />
-                      <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Kimono</span>
-                      <span className="block text-[10px] text-zinc-600 mt-1">Em breve</span>
-                    </div>
-                  </div>
+
                 </div>
               </div>
             </AnimatedSection>
@@ -762,7 +525,7 @@ export default function App() {
           {/* Mobile: Horizontal scroll cards + Map below */}
           <div className="space-y-6 lg:hidden">
             {/* Horizontal scrolling cards */}
-            <div className="units-mobile-scroll flex overflow-x-auto gap-4 px-4 pb-4 -mx-4 snap-x snap-mandatory scrollbar-hide">
+            <div className="flex overflow-x-auto gap-4 px-4 pb-4 -mx-4 units-mobile-scroll snap-x snap-mandatory scrollbar-hide">
               {filteredUnits.length > 0 ? (
                 filteredUnits.map((unit) => (
                   <div 
@@ -951,7 +714,7 @@ export default function App() {
           </div>
           <div className="mt-8 text-center">
             <a 
-              href="https://instagram.com" 
+              href="https://www.instagram.com/usgoudia/" 
               target="_blank" 
               rel="noreferrer"
               className="inline-flex gap-2 items-center pb-1 text-xs font-bold tracking-widest uppercase border-b border-transparent transition-all text-zinc-500 hover:text-white hover:border-white"
@@ -989,13 +752,13 @@ export default function App() {
       <footer className="py-12 bg-black border-t border-zinc-900">
         <div className="container flex flex-col gap-6 items-center px-6 mx-auto">
            <div className="flex gap-4">
-              <a href="#" className="flex justify-center items-center w-10 h-10 text-white transition-all bg-zinc-900 hover:bg-red-600 hover:scale-110"><Instagram size={18} /></a>
-              <a href="#" className="flex justify-center items-center w-10 h-10 text-white transition-all bg-zinc-900 hover:bg-red-600 hover:scale-110"><Mail size={18} /></a>
+              <a href="https://www.instagram.com/usgoudia/" target="_blank" rel="noreferrer" className="flex justify-center items-center w-10 h-10 text-white transition-all bg-zinc-900 hover:bg-red-600 hover:scale-110" aria-label="Instagram Prof. Vilmar"><Instagram size={18} /></a>
+              <a href="https://www.instagram.com/eliezerfightteam/" target="_blank" rel="noreferrer" className="flex justify-center items-center w-10 h-10 text-white transition-all bg-zinc-900 hover:bg-red-600 hover:scale-110" aria-label="Instagram Prof. Eliezer"><Instagram size={18} /></a>
            </div>
            <div className="text-center">
                <span className="text-2xl italic font-black tracking-tighter text-white uppercase">USGO<span className="text-red-600">Jiu-Jitsu</span></span>
                <Link to="/uniformes" className="block mt-2 text-xs tracking-widest uppercase transition-colors text-zinc-500 hover:text-red-500">Manual de Uniformes</Link>
-               <p className="mt-1 text-xs tracking-widest uppercase text-zinc-600">© 2025 Todos os direitos reservados.</p>
+               <p className="mt-1 text-xs tracking-widest uppercase text-zinc-600">© 2026 Todos os direitos reservados.</p>
            </div>
            
         </div>

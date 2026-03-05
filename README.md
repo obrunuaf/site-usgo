@@ -92,9 +92,8 @@ npm run preview
 
 Para mais informações sobre a USGO Jiu-Jitsu:
 
-- 📍 Itumbiara - GO (Matriz)
-- 📍 Uberlândia - MG
-- 📍 São Paulo - SP
+- 📍 Uberlândia - MG (Academia USGO Jiu-Jitsu)
+- 📍 Uberlândia - MG (Eliezer Fight Team)
 
 ---
 
