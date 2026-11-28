@@ -757,8 +757,12 @@ export default function App() {
            </div>
            <div className="text-center">
                <span className="text-2xl italic font-black tracking-tighter text-white uppercase">USGO<span className="text-red-600">Jiu-Jitsu</span></span>
-               <Link to="/uniformes" className="block mt-2 text-xs tracking-widest uppercase transition-colors text-zinc-500 hover:text-red-500">Manual de Uniformes</Link>
-               <p className="mt-1 text-xs tracking-widest uppercase text-zinc-600">© 2026 Todos os direitos reservados.</p>
+               <div className="flex flex-wrap justify-center items-center gap-3 mt-2 text-xs tracking-widest uppercase text-zinc-500">
+                 <Link to="/uniformes" className="transition-colors hover:text-red-500">Manual de Uniformes</Link>
+                 <span className="text-zinc-700">•</span>
+                 <Link to="/termo" className="transition-colors hover:text-red-500">Termos & Privacidade</Link>
+               </div>
+               <p className="mt-2 text-xs tracking-widest uppercase text-zinc-600">© 2026 Todos os direitos reservados.</p>
            </div>
            
         </div>

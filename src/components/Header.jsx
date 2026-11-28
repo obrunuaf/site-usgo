@@ -80,7 +80,7 @@ export default function Header({
             ))}
             <Link 
               to="/uniformes" 
-              className={`flex gap-1 items-center transition-colors hover:text-red-500 ${!isHomePage ? 'text-red-500' : ''}`}
+              className={`flex gap-1 items-center transition-colors hover:text-red-500 ${location.pathname === '/uniformes' ? 'text-red-500' : ''}`}
             >
               <Shirt size={14} />
               Uniformes
@@ -161,7 +161,7 @@ export default function Header({
               <Link 
                 to="/uniformes" 
                 onClick={() => setIsMobileMenuOpen(false)} 
-                className={`py-2 text-lg font-bold text-left flex items-center gap-2 ${!isHomePage ? 'text-red-500' : 'text-zinc-300 hover:text-red-500'}`}
+                className={`py-2 text-lg font-bold text-left flex items-center gap-2 ${location.pathname === '/uniformes' ? 'text-red-500' : 'text-zinc-300 hover:text-red-500'}`}
               >
                 <Shirt size={18} />
                 Uniformes
