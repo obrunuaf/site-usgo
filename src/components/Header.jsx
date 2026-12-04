@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Shirt, ArrowUp } from 'lucide-react';
 
 export default function Header({ 
@@ -10,6 +10,7 @@ export default function Header({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const isHomePage = location.pathname === '/';
 
   useEffect(() => {
@@ -25,10 +26,9 @@ export default function Header({
     if (isHomePage && scrollToSection) {
       scrollToSection(sectionId);
     } else {
-      // Navigate to home page with hash
-      window.location.href = `/#${sectionId}`;
+      navigate('/', { state: { scrollTo: sectionId } });
     }
-  }, [isHomePage, scrollToSection]);
+  }, [isHomePage, scrollToSection, navigate]);
 
 
 
@@ -55,10 +55,6 @@ export default function Header({
               src="/logo-branca.webp" 
               alt="USGO Logo" 
               className="h-10 md:h-12 w-auto object-contain drop-shadow-[0_0_15px_rgba(220,38,38,0.5)]"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://i.imgur.com/29dw1TX.png';
-              }}
             />
             <div className="flex flex-col leading-none">
               <span className="text-xl md:text-2xl italic font-black tracking-tighter uppercase text-white group-hover:text-red-500 transition-colors">
@@ -131,10 +127,6 @@ export default function Header({
                   src="/logo-branca.webp" 
                   alt="USGO Logo" 
                   className="object-contain w-auto h-10"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = 'https://i.imgur.com/29dw1TX.png';
-                  }}
                 />
                 <span className="text-xl italic font-black tracking-tighter text-white uppercase">
                   USGO <span className="text-red-600">Jiu-Jitsu</span>

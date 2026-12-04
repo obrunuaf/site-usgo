@@ -1,7 +1,6 @@
-const CACHE_NAME = 'usgo-cache-v3';
-const OFFLINE_URL = '/offline.html';
+const CACHE_NAME = 'usgo-cache-v4';
 
-// Assets to cache immediately
+// Assets essenciais para precache
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -15,7 +14,6 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precaching assets');
       return cache.addAll(PRECACHE_ASSETS);
     })
   );
@@ -36,33 +34,29 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event - cache-first for assets, network-first for pages
+// Fetch event - network-first para páginas HTML, stale-while-revalidate para assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
   if (request.method !== 'GET') return;
-
-  // Skip external requests
   if (url.origin !== location.origin) return;
 
-  // For navigation requests (HTML pages)
+  // Para navegação SPA (HTML)
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // Cache the page
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           return response;
         })
-        .catch(() => caches.match(request) || caches.match(OFFLINE_URL))
+        .catch(() => caches.match(request).then((res) => res || caches.match('/index.html')))
     );
     return;
   }
 
-  // For assets (images, scripts, styles) - cache first
+  // Para assets estáticos: retorna cache se existir e atualiza em background
   if (
     request.destination === 'image' ||
     request.destination === 'script' ||
@@ -72,21 +66,24 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.jpg')
   ) {
     event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-        return fetch(request).then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          return response;
-        });
-      })
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(request).then((cachedResponse) => {
+          const networkFetch = fetch(request)
+            .then((response) => {
+              if (response.ok) {
+                cache.put(request, response.clone());
+              }
+              return response;
+            })
+            .catch(() => cachedResponse);
+
+          return cachedResponse || networkFetch;
+        })
+      )
     );
     return;
   }
 
-  // Default: network first
   event.respondWith(
     fetch(request)
       .then((response) => {

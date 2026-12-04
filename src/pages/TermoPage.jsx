@@ -6,7 +6,6 @@ import {
   FileText, 
   Lock, 
   ArrowLeft, 
-  ArrowUp, 
   CheckCircle2, 
   Scale, 
   ExternalLink 
@@ -17,18 +16,26 @@ export default function TermoPage() {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Termos & Privacidade | USGO Jiu-Jitsu';
     window.scrollTo(0, 0);
     const handleScroll = () => setShowBackToTop(window.scrollY > 400);
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      document.title = prevTitle;
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-zinc-200 selection:bg-red-600 selection:text-white">
+    <div className="min-h-screen bg-[#050505] text-zinc-200 selection:bg-red-600 selection:text-white">
       {/* Header institucional */}
-      <Header />
+      <Header 
+        showBackToTop={showBackToTop}
+        onScrollToTop={scrollToTop}
+      />
 
       <main className="pt-28 pb-20">
         <div className="container max-w-5xl px-6 mx-auto">
@@ -190,8 +197,8 @@ export default function TermoPage() {
           )}
 
           {/* Rodapé Interno da Página */}
-          <div className="pt-10 mt-16 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-            <p>© 2026 USGO Jiu-Jitsu. Todos os direitos reservados.</p>
+          <div className="pt-10 pb-12 mt-16 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 sm:pr-24">
+            <p>© 2026 USGO Jiu-Jitsu • Atualizado em Dezembro de 2026.</p>
             <div className="flex gap-4">
               <Link to="/" className="hover:text-red-500 transition-colors">Início</Link>
               <span>•</span>
@@ -200,17 +207,6 @@ export default function TermoPage() {
           </div>
         </div>
       </main>
-
-      {/* Botão flutuante Voltar ao Topo */}
-      {showBackToTop && (
-        <button
-          onClick={scrollToTop}
-          aria-label="Voltar ao topo"
-          className="fixed z-50 p-3 text-white transition-all bg-red-600 rounded-full shadow-lg bottom-8 right-8 hover:bg-red-700 hover:scale-110"
-        >
-          <ArrowUp size={20} />
-        </button>
-      )}
     </div>
   );
 }

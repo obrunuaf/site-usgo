@@ -1,41 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Palette, Check, Maximize2, Copy, Presentation, BadgeCheck, X, Sparkles, Dumbbell, MessageCircle, ArrowRight } from 'lucide-react';
+import { Award, Check, Maximize2, Presentation, BadgeCheck, X, Sparkles, Dumbbell, MessageCircle, ArrowRight } from 'lucide-react';
 import Header from '../components/Header';
-
-// Dados das Faixas
-const RANKS = {
-  white: { name: 'Faixa Branca', hex: '#FFFFFF', bg: '#ffffff', glow: 'rgba(255,255,255,0.15)' },
-  blue: { name: 'Faixa Azul', hex: '#005CB9', bg: '#005CB9', glow: 'rgba(0, 92, 185, 0.4)', dark: true },
-  purple: { name: 'Faixa Roxa', hex: '#440099', bg: '#440099', glow: 'rgba(68, 0, 153, 0.4)', dark: true },
-  brown: { name: 'Faixa Marrom', hex: '#603F26', bg: '#603F26', glow: 'rgba(96, 63, 38, 0.4)', dark: true },
-  black: { name: 'Faixa Preta', hex: '#000000', bg: '#151515', border: true, glow: 'rgba(220, 38, 38, 0.3)', dark: true }
-};
 
 // Seção 1 — Dados Rashguard Competição (Ranked Pro Adulto & Kids)
 const rashData = {
   adulto: {
-    img: '/uniformes/rashguard-adulto.png',
+    img: '/uniformes/rashguard-adulto.webp',
     badge: 'Competição Adulto',
     title: 'Rashguard Ranked Pro',
-    desc: 'Design assimétrico com identificação de graduação por cor. Segue regulamento IBJJF para competições oficiais.',
-    spec1: 'Assimétrico',
-    spec2: 'IBJJF Legal'
+    desc: 'Design assimétrico com identificação de graduação por cor nas versões Branca, Azul, Roxa, Marrom e Preta. Segue rigorosamente o regulamento IBJJF para competições oficiais.',
+    spec1Title: 'Design Assimétrico',
+    spec1Desc: 'Estética oficial em todas as 5 faixas adulto',
+    spec2Title: 'IBJJF Legal',
+    spec2Desc: 'Aprovada pelas normas oficiais de competição'
   },
   kids: {
-    img: '/uniformes/rashguard-kids.png',
+    img: '/uniformes/rashguard-kids.webp',
     badge: 'Competição Kids',
     title: 'Rashguard Young',
-    desc: 'Modelagem desenvolvida para atletas infantis e juvenis com identificação por cor da faixa, conforto extra e liberdade de movimentos.',
-    spec1: 'Design Adaptado',
-    spec2: 'Conforto Extra'
+    desc: 'Modelagem desenvolvida para atletas infantis e juvenis nas graduações Branca, Cinza, Amarela, Laranja e Verde, unindo conforto extra e liberdade total de movimentos.',
+    spec1Title: 'Design Adaptado',
+    spec1Desc: 'Disponível em Branca, Cinza, Amarela, Laranja e Verde',
+    spec2Title: 'Conforto Extra',
+    spec2Desc: 'Costuras planas e caimento infantil/juvenil'
   }
 };
 
 // Seção 2 — Dados Linha Minimalista (Treino Suplex & Competição Dry Fit)
 const minimalistaData = {
   treino: {
-    img: '/uniformes/rashguard-minimalista.png',
+    img: '/uniformes/rashguard-minimalista.webp',
     badge: 'Treino Diário • Tecido Suplex',
     title: 'Rashguard USGO Minimalista',
     desc: 'Construída em Tecido Suplex Premium de alta elasticidade e resistência ao atrito do tatame. Acabamento all-black stealth com estampa minimalista no peito, monograma dorsal e costuras reforçadas.',
@@ -62,8 +57,6 @@ export default function UniformesPage() {
 
   // Estado Seção 1 - Ranked Pro
   const [rashguardType, setRashguardType] = useState('adulto');
-  const [selectedRank, setSelectedRank] = useState('blue');
-  const [copied, setCopied] = useState(false);
 
   // Estado Seção 2 - Minimalista (Treino Suplex / Competição Dry Fit)
   const [minimalistaType, setMinimalistaType] = useState('treino');
@@ -111,17 +104,8 @@ export default function UniformesPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const copyColor = () => {
-    const text = RANKS[selectedRank].hex;
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
   const currentRashguard = rashData[rashguardType] || rashData.adulto;
   const currentMinimalista = minimalistaData[minimalistaType] || minimalistaData.treino;
-  const currentRank = RANKS[selectedRank];
 
   return (
     <div className="min-h-screen bg-[#050505] text-gray-100 antialiased overflow-x-hidden selection:bg-red-600 selection:text-white">
@@ -268,54 +252,17 @@ export default function UniformesPage() {
                   </p>
                 </div>
 
-                {/* Rank Selector */}
-                <div className="bg-[rgba(18,18,18,0.7)] backdrop-blur-xl border border-white/[0.08] rounded-2xl p-6">
-                  <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.25em] mb-4 flex items-center gap-3">
-                    <Palette className="w-4 h-4" />
-                    Selecione sua Faixa
-                  </h3>
-
-                  <div className="flex flex-wrap gap-3 mb-6">
-                    {Object.entries(RANKS).map(([key, rank]) => (
-                      <button
-                        key={key}
-                        onClick={() => setSelectedRank(key)}
-                        className={`w-10 h-10 rounded-full transition-all ${
-                          selectedRank === key ? 'ring-2 ring-red-500 ring-offset-2 ring-offset-[#121212] scale-110' : ''
-                        } ${rank.border ? 'border-2 border-white/30' : ''}`}
-                        style={{ backgroundColor: rank.bg }}
-                        title={rank.name}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="flex gap-4 items-center p-4 rounded-xl bg-black/30">
-                    <div
-                      className="w-12 h-12 rounded-lg"
-                      style={{ backgroundColor: currentRank.bg, boxShadow: `0 0 20px ${currentRank.glow}` }}
-                    ></div>
-                    <div className="flex-1">
-                      <p className="font-bold text-white">{currentRank.name}</p>
-                      <p className="text-sm text-gray-500">{currentRank.hex}</p>
-                    </div>
-                    <button
-                      onClick={copyColor}
-                      className="p-2 rounded-lg transition-colors bg-white/5 hover:bg-white/10"
-                    >
-                      {copied ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5 text-gray-400" />}
-                    </button>
-                  </div>
-                </div>
-
                 {/* Specs */}
-                <div className="flex gap-4">
-                  <div className="flex-1 p-4 rounded-xl border bg-white/5 border-white/10">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="p-5 rounded-xl border bg-white/5 border-white/10">
                     <Award className="mb-2 w-6 h-6 text-red-500" />
-                    <p className="font-bold text-white">{currentRashguard.spec1}</p>
+                    <p className="font-bold text-white">{currentRashguard.spec1Title}</p>
+                    <p className="mt-1 text-xs text-gray-400">{currentRashguard.spec1Desc}</p>
                   </div>
-                  <div className="flex-1 p-4 rounded-xl border bg-white/5 border-white/10">
+                  <div className="p-5 rounded-xl border bg-white/5 border-white/10">
                     <Check className="mb-2 w-6 h-6 text-green-500" />
-                    <p className="font-bold text-white">{currentRashguard.spec2}</p>
+                    <p className="font-bold text-white">{currentRashguard.spec2Title}</p>
+                    <p className="mt-1 text-xs text-gray-400">{currentRashguard.spec2Desc}</p>
                   </div>
                 </div>
               </div>
@@ -408,11 +355,12 @@ export default function UniformesPage() {
               <div className="w-full lg:w-1/2">
                 <div
                   className="overflow-hidden relative rounded-3xl border shadow-2xl border-white/10 cursor-zoom-in group"
-                  onClick={() => setLightboxSrc('/uniformes/casual.jpeg')}
+                  onClick={() => setLightboxSrc('/uniformes/casual.webp')}
                 >
                   <img
-                    src="/uniformes/casual.jpeg"
+                    src="/uniformes/casual.webp"
                     alt="Camiseta Casual USGO"
+                    loading="lazy"
                     className="object-cover w-full transition-transform duration-500 group-hover:scale-105"
                     draggable="false"
                   />
@@ -464,11 +412,12 @@ export default function UniformesPage() {
               <div className="w-full lg:w-1/2">
                 <div
                   className="overflow-hidden relative rounded-3xl border shadow-2xl border-white/10 cursor-zoom-in group"
-                  onClick={() => setLightboxSrc('/uniformes/tecnico-novo.png')}
+                  onClick={() => setLightboxSrc('/uniformes/tecnico-novo.webp')}
                 >
                   <img
-                    src="/uniformes/tecnico-novo.png"
+                    src="/uniformes/tecnico-novo.webp"
                     alt="Uniforme Técnico Oficial - Professor USGO"
+                    loading="lazy"
                     className="object-cover w-full transition-transform duration-500 group-hover:scale-105"
                     draggable="false"
                   />

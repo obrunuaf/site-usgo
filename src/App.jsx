@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, X, ChevronDown, MapPin, Phone, Instagram, ArrowRight, Search, Shield, Target, Globe, Navigation, ArrowUp, Shirt } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { X, ChevronDown, MapPin, Phone, Instagram, ArrowRight, Search, Shield, Target, Globe, Navigation, Shirt } from 'lucide-react';
 import Header from './components/Header';
+
+// Dados das Unidades — MVP: Uberlândia
+const UNITS_DATA = [
+  { id: 1, name: "Academia USGO Jiu-Jitsu Uberlândia", city: "Uberlândia", state: "MG", address: "Av. Dr. Misael Rodrigues de Castro, 2865 - Santa Mônica, Uberlândia - MG, 38408-184", phone: "(34) 99186-1253", mapQuery: "Academia USGO Jiu-Jitsu Uberlândia", featured: true, lat: -18.9299917, lng: -48.2259204 },
+  { id: 2, name: "Eliezer Fight Team", city: "Uberlândia", state: "MG", address: "Av. Dr. Rofles Cecílio - Marta Helena, Uberlândia - MG, 38402-037", phone: "(34) 99183-8775", mapQuery: "Eliezer Fight Team Uberlândia", featured: false, lat: -18.8790348, lng: -48.2704181 },
+];
 
 // ===== CUSTOM HOOKS =====
 
@@ -111,12 +117,11 @@ function AnimatedSection({ children, className = '', animation = 'animate-fade-i
 
 // Componente FAQ com animação suave
 function FaqItem({ question, answer, isOpen, onToggle }) {
-  const contentRef = useRef(null);
-  
   return (
     <div className="overflow-hidden border border-white/10 bg-zinc-950/50">
       <button 
         onClick={onToggle} 
+        aria-expanded={isOpen}
         className="flex justify-between items-center p-6 w-full text-left transition-colors hover:bg-zinc-800"
       >
         <span className="text-lg font-bold text-zinc-200">{question}</span>
@@ -125,14 +130,14 @@ function FaqItem({ question, answer, isOpen, onToggle }) {
         </span>
       </button>
       <div 
-        ref={contentRef}
-        className={`faq-answer ${isOpen ? 'open' : ''}`}
-        style={{ 
-          maxHeight: isOpen ? contentRef.current?.scrollHeight + 'px' : '0' 
-        }}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
       >
-        <div className="p-6 pt-0 leading-relaxed border-t text-zinc-400 border-white/5">
-          {answer}
+        <div className="overflow-hidden">
+          <div className="p-6 pt-0 leading-relaxed border-t text-zinc-400 border-white/5">
+            {answer}
+          </div>
         </div>
       </div>
     </div>
@@ -145,6 +150,7 @@ export default function App() {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
+  const location = useLocation();
 
   
   // IMAGENS DA PASTA PUBLIC
@@ -154,15 +160,23 @@ export default function App() {
     legacyCard: "/arthur-card.webp"
   };
 
-  // Dados das Unidades — MVP: Uberlândia
-  const unitsData = [
-    { id: 1, name: "Academia USGO Jiu-Jitsu Uberlândia", city: "Uberlândia", state: "MG", address: "Av. Dr. Misael Rodrigues de Castro, 2865 - Santa Mônica, Uberlândia - MG, 38408-184", phone: "(34) 99186-1253", mapQuery: "Academia USGO Jiu-Jitsu Uberlândia", featured: true, lat: -18.9299917, lng: -48.2259204 },
-    { id: 2, name: "Eliezer Fight Team", city: "Uberlândia", state: "MG", address: "Av. Dr. Rofles Cecílio - Marta Helena, Uberlândia - MG, 38402-037", phone: "(34) 999183-8775", mapQuery: "Eliezer Fight Team Uberlândia", featured: false, lat: -18.8790348, lng: -48.2704181 },
-  ];
-
-  const [selectedUnit, setSelectedUnit] = useState(unitsData[0]);
+  const [selectedUnit, setSelectedUnit] = useState(UNITS_DATA[0]);
   const [searchTerm, setSearchTerm] = useState("");
   const unitsListRef = useRef(null);
+
+  useEffect(() => {
+    document.title = 'USGO Jiu-Jitsu | Academia de Brazilian Jiu-Jitsu';
+  }, []);
+
+  useEffect(() => {
+    const targetId = location.state?.scrollTo || location.hash?.replace('#', '');
+    if (targetId) {
+      const timer = setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [location.state, location.hash]);
 
   // Calculate distance between two points (Haversine formula)
   const calculateDistance = (lat1, lng1, lat2, lng2) => {
@@ -184,10 +198,10 @@ export default function App() {
           const { latitude, longitude } = position.coords;
           
           // Find nearest unit
-          let nearestUnit = unitsData[0];
+          let nearestUnit = UNITS_DATA[0];
           let minDistance = Infinity;
           
-          unitsData.forEach(unit => {
+          UNITS_DATA.forEach(unit => {
             const distance = calculateDistance(latitude, longitude, unit.lat, unit.lng);
             if (distance < minDistance) {
               minDistance = distance;
@@ -275,11 +289,12 @@ export default function App() {
   const debouncedSearchTerm = useDebounce(searchTerm, 150);
   
   const filteredUnits = useMemo(() => {
-    if (!debouncedSearchTerm) return unitsData;
+    if (!debouncedSearchTerm) return UNITS_DATA;
     const search = debouncedSearchTerm.toLowerCase();
-    return unitsData.filter(unit => 
+    return UNITS_DATA.filter(unit => 
       unit.name.toLowerCase().includes(search) ||
-      unit.city.toLowerCase().includes(search)
+      unit.city.toLowerCase().includes(search) ||
+      unit.address.toLowerCase().includes(search)
     );
   }, [debouncedSearchTerm]);
 
@@ -309,7 +324,6 @@ export default function App() {
             src={images.heroBg} 
             alt="USGO Hero Background" 
             className="object-cover object-center w-full h-full"
-            onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1555597673-b21d5c935865?q=80&w=2070&auto=format&fit=crop'; }}
           />
           <div className="absolute inset-0 bg-zinc-950/80"></div>
           <div className="absolute inset-0 bg-gradient-to-r to-transparent from-zinc-950 via-zinc-950/50"></div>
@@ -357,7 +371,7 @@ export default function App() {
                     src={images.legacyCard} 
                     className="object-cover w-full h-full" 
                     alt="Arthur Claudino - Fundador USGO" 
-                    onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?q=80&w=2069&auto=format&fit=crop'; }}
+                    loading="lazy"
                  />
                  <div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t to-transparent from-black/90">
                     <h3 className="text-2xl italic font-black uppercase">Arthur Claudino</h3>
@@ -409,18 +423,18 @@ export default function App() {
           
           {/* Logos das Federações */}
           <AnimatedSection className="flex flex-wrap gap-8 justify-center items-center mb-8 md:gap-12" animation="animate-fade-in" delay="delay-200">
-            <img src="/filiacoes/sport-jj-logo.webp" alt="Sport Jiu-Jitsu" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
-            <img src="/filiacoes/UAE.webp" alt="UAE JJF" className="object-contain h-24 opacity-80 transition-all md:h20 hover:opacity-100 hover:scale-110" />
-            <img src="/filiacoes/Sjjsaf.webp" alt="SJJSAF" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
+            <img src="/filiacoes/sport-jj-logo.webp" alt="Sport Jiu-Jitsu" loading="lazy" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
+            <img src="/filiacoes/UAE.webp" alt="UAE JJF" loading="lazy" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
+            <img src="/filiacoes/Sjjsaf.webp" alt="SJJSAF" loading="lazy" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
             <div className="p-2 bg-white rounded-lg transition-transform hover:scale-110">
-              <img src="/filiacoes/fsmjj.webp" alt="FSMJJ" className="object-contain h-10 md:h-16" />
+              <img src="/filiacoes/fsmjj.webp" alt="FSMJJ" loading="lazy" className="object-contain h-10 md:h-16" />
             </div>
           </AnimatedSection>
           
           {/* Segunda linha de logos */}
           <AnimatedSection className="flex flex-wrap gap-8 justify-center items-center md:gap-12" animation="animate-fade-in" delay="delay-300">
-            <img src="/filiacoes/IBJJF.webp" alt="IBJJF" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
-            <img src="/filiacoes/cbjj.webp" alt="CBJJ" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
+            <img src="/filiacoes/IBJJF.webp" alt="IBJJF" loading="lazy" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
+            <img src="/filiacoes/cbjj.webp" alt="CBJJ" loading="lazy" className="object-contain h-14 opacity-80 transition-all md:h-20 hover:opacity-100 hover:scale-110" />
           </AnimatedSection>
         </div>
       </section>
@@ -462,18 +476,20 @@ export default function App() {
                 <div className="space-y-4">
                   <div className="overflow-hidden relative rounded-lg aspect-square bg-zinc-800 group">
                     <img 
-                      src="/uniformes/rashguard-adulto.png" 
-                      alt="Rashguard USGO" 
+                      src="/uniformes/rashguard-adulto.webp" 
+                      alt="Rashguard Ranked Pro USGO" 
+                      loading="lazy"
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
-                      <span className="text-xs font-bold tracking-wider text-white uppercase">Rashguard</span>
+                      <span className="text-xs font-bold tracking-wider text-white uppercase">Ranked Pro</span>
                     </div>
                   </div>
                   <div className="relative overflow-hidden rounded-lg aspect-[4/3] bg-zinc-800 group">
                     <img 
-                      src="/uniformes/casual.jpeg" 
+                      src="/uniformes/casual.webp" 
                       alt="Camiseta Casual USGO" 
+                      loading="lazy"
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
@@ -484,15 +500,26 @@ export default function App() {
                 <div className="pt-8 space-y-4">
                   <div className="relative overflow-hidden rounded-lg aspect-[4/3] bg-zinc-800 group">
                     <img 
-                      src="/uniformes/tecnico.jpeg" 
-                      alt="Uniforme Técnico USGO" 
+                      src="/uniformes/rashguard-minimalista.webp" 
+                      alt="Rashguard USGO Minimalista" 
+                      loading="lazy"
+                      className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
+                      <span className="text-xs font-bold tracking-wider text-white uppercase">Minimalista</span>
+                    </div>
+                  </div>
+                  <div className="overflow-hidden relative rounded-lg aspect-square bg-zinc-800 group">
+                    <img 
+                      src="/uniformes/tecnico-novo.webp" 
+                      alt="Uniforme Técnico Oficial USGO" 
+                      loading="lazy"
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="flex absolute inset-0 items-end p-4 bg-gradient-to-t to-transparent from-black/70">
                       <span className="text-xs font-bold tracking-wider text-white uppercase">Técnico</span>
                     </div>
                   </div>
-
                 </div>
               </div>
             </AnimatedSection>
@@ -699,6 +726,7 @@ export default function App() {
                 <ImageWithLoader 
                   src={image.src} 
                   alt={image.alt} 
+                  loading="lazy"
                   className="object-cover w-full h-full opacity-70 transition-opacity duration-300 group-hover:opacity-100" 
                 />
                 <div className="flex absolute inset-0 items-end p-6 bg-gradient-to-t via-transparent to-transparent opacity-0 transition-opacity duration-300 from-black/80 group-hover:opacity-100">
